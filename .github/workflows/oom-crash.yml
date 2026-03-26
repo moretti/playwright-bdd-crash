@@ -1,0 +1,28 @@
+name: Reproduce OOM crash
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  crash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install
+
+      - name: Generate feature files
+        run: node generate-features.mjs
+
+      - name: Run bddgen in memory-constrained cgroup (should OOM)
+        run: |
+          # Use systemd-run to hard-limit memory to 512MB (like a Docker container).
+          # bddgen spawns all workers via Promise.all with no concurrency limit,
+          # so with 50 projects the combined memory exceeds 512MB and gets OOM-killed.
+          sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 npx bddgen

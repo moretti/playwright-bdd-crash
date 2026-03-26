@@ -1,0 +1,13 @@
+{
+  "name": "playwright-bdd-crash",
+  "private": true,
+  "description": "Reproduces OOM crash when bddgen spawns too many concurrent workers",
+  "scripts": {
+    "generate": "node generate-features.mjs",
+    "test": "npm run generate && npx bddgen"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "playwright-bdd": "^8.0.0"
+  }
+}

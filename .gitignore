@@ -1,0 +1,6 @@
+node_modules/
+features/
+steps/
+playwright.config.ts
+.features-gen/
+test-results/
