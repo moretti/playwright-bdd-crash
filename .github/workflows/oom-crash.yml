@@ -26,3 +26,25 @@ jobs:
           # bddgen spawns all workers via Promise.all with no concurrency limit,
           # so with 50 projects the combined memory exceeds 512MB and gets OOM-killed.
           sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 npx bddgen
+
+  sequential:
+    name: Run bddgen sequentially (should NOT OOM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install with fork that adds --workers
+        run: |
+          npm install
+          npm install --save-dev moretti/playwright-bdd#e8a6a82ff0da037b92fcf966c32b77f6f4136347
+
+      - name: Generate feature files
+        run: node generate-features.mjs
+
+      - name: Run bddgen --workers=1 in memory-constrained cgroup
+        run: |
+          sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 npx bddgen --workers=1
